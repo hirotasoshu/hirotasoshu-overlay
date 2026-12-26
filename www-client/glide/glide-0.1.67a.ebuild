@@ -186,7 +186,7 @@ llvm_check_deps() {
 		fi
 	fi
 
-	if use pgo ; then
+	if use clang && use pgo ; then
 		if ! has_version -b "=llvm-runtimes/compiler-rt-sanitizers-${LLVM_SLOT}*[profile]" ; then
 			einfo "=llvm-runtimes/compiler-rt-sanitizers-${LLVM_SLOT}*[profile] is missing!" >&2
 			einfo "Cannot use LLVM slot ${LLVM_SLOT} ..." >&2
@@ -303,7 +303,7 @@ pkg_pretend() {
 
 pkg_setup() {
 
-	# Get LTO from environment; export after this phase for use in src_configure (etc)
+	# Pass the requested LTO mode to src_configure.
 	use_lto=no
 
 	if [[ ${MERGE_TYPE} != binary ]] ; then
