@@ -56,6 +56,12 @@ and runs an instrumented browser before the final build. Budget extra time,
 memory and disk space. Set machine-specific compiler flags and parallelism
 through `package.env`.
 
+With `wayland`, Glide 0.1.67a-r1 includes the
+[Mozilla fix for bug 2083037](https://bugzilla.mozilla.org/show_bug.cgi?id=2083037).
+It prevents black video with native compositing on systems where the
+Wayland compositor does not advertise the required DMA-BUF formats.
+The ebuild leaves the choice of compositor to the browser.
+
 Keep `-eme-free gmp-autoupdate` for EME and Widevine support. Enable DRM in
 the browser settings to allow a separate CDM download on supported platforms.
 OpenH264 is a separate plugin.

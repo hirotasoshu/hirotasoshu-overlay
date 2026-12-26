@@ -406,6 +406,8 @@ src_prepare() {
 	fi
 
 	eapply "${WORKDIR}/firefox-patches"
+	# Firefox 162 assumes Wayland compositors support unadvertised YUV formats.
+	use wayland && eapply "${FILESDIR}/${P}-wayland-dmabuf.patch"
 
 	# Allow user to apply any additional patches without modifying ebuild
 	eapply_user

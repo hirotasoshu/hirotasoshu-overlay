@@ -1,0 +1,61 @@
+Bug 2083037 - Require advertised DMA-BUF formats for Wayland video HDR.
+Upstream: https://github.com/mozilla-firefox/firefox/commit/b4d88221023f8bcd43be413b89719bc320cb7f33
+Author: Oleksandr Kulkov
+
+Keep only XRGB8888 and ARGB8888 as fallback formats. Enable Wayland video HDR only when the compositor advertises NV12, P010 and ABGR2101010.
+
+diff --git a/widget/gtk/DMABufFormats.cpp b/widget/gtk/DMABufFormats.cpp
+--- a/widget/gtk/DMABufFormats.cpp
++++ b/widget/gtk/DMABufFormats.cpp
+@@ -385,10 +385,6 @@ void DMABufFormats::EnsureBasicFormats() {
+ 
+   EnsureBasicFormat(GBM_FORMAT_XRGB8888);
+   EnsureBasicFormat(GBM_FORMAT_ARGB8888);
+-  EnsureBasicFormat(GBM_FORMAT_P010);
+-  EnsureBasicFormat(GBM_FORMAT_NV12);
+-  EnsureBasicFormat(GBM_FORMAT_YUV420);
+-  EnsureBasicFormat(GBM_FORMAT_ABGR2101010);
+ 
+   mDMABufFeedback->PendingTrancheDone();
+ }
+diff --git a/widget/gtk/GfxInfo.cpp b/widget/gtk/GfxInfo.cpp
+--- a/widget/gtk/GfxInfo.cpp
++++ b/widget/gtk/GfxInfo.cpp
+@@ -39,6 +39,7 @@
+ #include "prenv.h"
+ 
+ #ifdef MOZ_WAYLAND
++#  include "DMABufFormats.h"
+ #  include "nsWaylandDisplay.h"
+ #endif
+ 
+@@ -1376,15 +1377,20 @@ const nsTArray<RefPtr<GfxDriverInfo>>& GfxInfo::GetGfxDriverInfo() {
+     // active.
+     bool nativeCompositorRequired = false;
+ #ifdef MOZ_WAYLAND
+-    hdrEnabled = GdkIsWaylandDisplay() &&
+-                 ((WaylandDisplayGet()->IsHDREnabled() &&
+-                   WaylandDisplayGet()->GetFractionalScaleManager() &&
+-                   StaticPrefs::gfx_color_management_hdr()) ||
+-                  StaticPrefs::gfx_color_management_hdr_force_enabled());
+-    nativeCompositorRequired =
+-        GdkIsWaylandDisplay() &&
+-        (StaticPrefs::layers_gpu_process_enabled_AtStartup() ||
+-         StaticPrefs::layers_gpu_process_force_enabled_AtStartup());
++    if (GdkIsWaylandDisplay()) {
++      const auto formats = WaylandDisplayGet()->GetDMABufFormats();
++      hdrEnabled = formats && formats->GetDMABufFeedback() &&
++                   formats->GetFormat(GBM_FORMAT_NV12) &&
++                   formats->GetFormat(GBM_FORMAT_P010) &&
++                   formats->GetFormat(GBM_FORMAT_ABGR2101010) &&
++                   ((WaylandDisplayGet()->IsHDREnabled() &&
++                     WaylandDisplayGet()->GetFractionalScaleManager() &&
++                     StaticPrefs::gfx_color_management_hdr()) ||
++                    StaticPrefs::gfx_color_management_hdr_force_enabled());
++      nativeCompositorRequired =
++          StaticPrefs::layers_gpu_process_enabled_AtStartup() ||
++          StaticPrefs::layers_gpu_process_force_enabled_AtStartup();
++    }
+ #endif
+     if (!hdrEnabled) {
+       APPEND_TO_DRIVER_BLOCKLIST(OperatingSystem::Linux, DeviceFamily::All,
