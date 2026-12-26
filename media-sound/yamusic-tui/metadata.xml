@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>38360126+hirotasoshu@users.noreply.github.com</email>
+		<name>hirotasoshu</name>
+	</maintainer>
+	<use>
+		<flag name="external-link">Force Go to use the system linker with -linkmode=external.</flag>
+		<flag name="mpris">Expose playback controls and metadata over D-Bus. Disabling this sets the nomedia build tag.</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">DECE2183/yamusic-tui</remote-id>
+	</upstream>
+</pkgmetadata>

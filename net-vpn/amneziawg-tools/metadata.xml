@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>38360126+hirotasoshu@users.noreply.github.com</email>
+		<name>hirotasoshu</name>
+	</maintainer>
+	<use>
+		<flag name="awg-quick">Install the awg-quick helper, OpenRC script and systemd units.</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">amnezia-vpn/amneziawg-tools</remote-id>
+	</upstream>
+</pkgmetadata>

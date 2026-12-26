@@ -1,0 +1,30 @@
+#!/sbin/openrc-run
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+interface=${RC_SVCNAME#awg-quick.}
+description="AmneziaWG tunnel for ${interface}"
+
+depend() {
+	need net
+	use dns
+}
+
+start_pre() {
+	if [ "${interface}" = "${RC_SVCNAME}" ] || [ -z "${interface}" ]; then
+		eerror "Create a service per interface, e.g. ln -s awg-quick /etc/init.d/awg-quick.awg0"
+		return 1
+	fi
+}
+
+start() {
+	ebegin "Starting ${description}"
+	/usr/bin/awg-quick up "${interface}"
+	eend $?
+}
+
+stop() {
+	ebegin "Stopping ${description}"
+	/usr/bin/awg-quick down "${interface}"
+	eend $?
+}

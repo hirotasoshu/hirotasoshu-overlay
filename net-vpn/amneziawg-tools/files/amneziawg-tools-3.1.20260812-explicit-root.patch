@@ -1,0 +1,44 @@
+--- a/src/wg-quick/linux.bash
++++ b/src/wg-quick/linux.bash
+@@ -25,7 +25,6 @@
+ SAVE_CONFIG=0
+ CONFIG_FILE=""
+ PROGRAM="${0##*/}"
+-ARGS=( "$@" )
+ 
+ cmd() {
+ 	echo "[#] $*" >&2
+@@ -81,8 +80,8 @@
+ 	esac
+ }
+ 
+-auto_su() {
+-	[[ $UID == 0 ]] || exec sudo -p "$PROGRAM must be run as root. Please enter the password for %u to continue: " -- "$BASH" -- "$SELF" "${ARGS[@]}"
++require_root() {
++	[[ $EUID == 0 ]] || die "Run this command as root (for example via doas)"
+ }
+ 
+ add_if() {
+@@ -366,19 +365,18 @@
+ if [[ $# -eq 1 && ( $1 == --help || $1 == -h || $1 == help ) ]]; then
+ 	cmd_usage
+ elif [[ $# -eq 2 && $1 == up ]]; then
+-	auto_su
++	require_root
+ 	parse_options "$2"
+ 	cmd_up
+ elif [[ $# -eq 2 && $1 == down ]]; then
+-	auto_su
++	require_root
+ 	parse_options "$2"
+ 	cmd_down
+ elif [[ $# -eq 2 && $1 == save ]]; then
+-	auto_su
++	require_root
+ 	parse_options "$2"
+ 	cmd_save
+ elif [[ $# -eq 2 && $1 == strip ]]; then
+-	auto_su
+ 	parse_options "$2"
+ 	cmd_strip
+ else
