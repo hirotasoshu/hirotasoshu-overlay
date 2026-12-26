@@ -879,7 +879,12 @@ src_configure() {
 	echo "=========================================================="
 	echo
 
-	./mach configure || die
+	# In a PGO build mach configures each pass with its own environment.
+	# A pre-existing config.status would skip the MOZ_PROFILE_USE configure
+	# and silently build without using the collected profile.
+	if ! use pgo ; then
+		./mach configure || die
+	fi
 }
 
 src_compile() {
@@ -915,6 +920,11 @@ src_compile() {
 	fi
 
 	${virtx_cmd} ./mach build --verbose || die
+
+	if use pgo ; then
+		grep -qx 'MOZ_PROFILE_USE = 1' "${BUILD_DIR}/config/autoconf.mk" ||
+			die "Gecko did not enable the profile-use pass"
+	fi
 }
 
 src_install() {
